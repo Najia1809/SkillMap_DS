@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkillMap – Tech Predictor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --dark:   #080c14;
+      --card:   #0e1520;
+      --card2:  #111b2e;
+      --border: #1a2640;
+      --accent: #4f8ef7;
+      --text:   #e8edf5;
+      --muted:  #5a6a85;
+      --glass:  rgba(255,255,255,0.03);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* subtle grid */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(79,142,247,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,142,247,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* top glow */
+    .top-glow {
+      position: fixed;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 900px; height: 500px;
+      background: radial-gradient(ellipse, rgba(79,142,247,0.10) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8,12,20,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 62px;
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), #34d9a5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+
+    .nav-badge {
+      background: rgba(79,142,247,0.12);
+      border: 1px solid rgba(79,142,247,0.25);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 100px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .back-btn:hover { border-color: var(--muted); color: var(--text); }
+
+    /* ── PAGE WRAPPER ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 52px 40px 80px;
+    }
+
+    /* ── HERO TEXT ── */
+    .page-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      margin-bottom: 10px;
+    }
+
+    .page-sub {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 48px;
+      max-width: 500px;
+    }
+
+    /* ── FIELD BUTTONS GRID ── */
+    .fields-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 48px;
+      position: relative;
+    }
+
+    /* field button wrapper — needed for dropdown positioning */
+    .field-wrap { position: relative; }
+
+    .field-btn {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+      text-align: left;
+    }
+
+    .field-btn:hover, .field-btn.open {
+      border-color: var(--accent);
+      background: rgba(79,142,247,0.07);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    .field-ico { font-size: 28px; line-height: 1; flex-shrink: 0; }
+
+    .field-info { flex: 1; }
+
+    .field-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .field-hint { font-size: 12px; color: var(--muted); }
+
+    .field-arrow {
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .field-btn.open .field-arrow { transform: rotate(180deg); color: var(--accent); }
+
+    /* ── DROPDOWN ── */
+    .field-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0; right: 0;
+      background: var(--card2);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 8px;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      animation: dropIn 0.18s ease both;
+    }
+
+    .field-dropdown.open { display: block; }
+
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .drop-item {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drop-item::before {
+      content: '→';
+      font-size: 11px;
+      color: var(--accent);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .drop-item:hover {
+      background: rgba(79,142,247,0.1);
+      color: var(--text);
+    }
+
+    .drop-item:hover::before { opacity: 1; }
+
+    /* ── PREDICTOR BOX ── */
+    .pred-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 44px;
+    }
+
+    .inp-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .inp-row {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 0;
+    }
+
+    .inp-row input {
+      flex: 1;
+      padding: 18px 22px;
+      background: var(--dark);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      font-size: 16px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .inp-row input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(79,142,247,0.1);
+    }
+
+    .inp-row input::placeholder { color: var(--muted); }
+
+    .predict-btn {
+      padding: 18px 32px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .predict-btn:hover  { filter: brightness(1.12); transform: scale(1.02); }
+    .predict-btn:active { transform: scale(0.97); }
+
+    /* ── RESULT ── */
+    .loader-txt {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 24px;
+      display: none;
+    }
+
+    .err-txt { color: #f87171; font-size: 14px; margin-top: 16px; }
+
+    .result-area { margin-top: 36px; display: none; }
+
+    .divider { height: 1px; background: var(--border); margin: 0 0 28px; }
+
+    .res-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .res-role {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 28px;
+    }
+
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .skill-pill {
+      padding: 10px 20px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      border: 1px solid rgba(79,142,247,0.35);
+      background: rgba(79,142,247,0.08);
+      animation: popIn 0.3s ease both;
+      text-transform: capitalize;
+    }
+
+    @keyframes popIn {
+      from { opacity:0; transform:scale(0.8); }
+      to   { opacity:1; transform:scale(1); }
+    }
+
+    @media(max-width:700px) {
+      .fields-grid { grid-template-columns: 1fr 1fr; }
+      .page { padding: 32px 20px 60px; }
+      .pred-box { padding: 24px 18px; }
+      .inp-row  { flex-direction: column; }
+      .predict-btn { width: 100%; }
+      nav { padding: 0 20px; }
+    }
+
+    @media(max-width:460px) {
+      .fields-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="top-glow"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <a class="nav-logo" href="/">SkillMap</a>
+  <div class="nav-right">
+    <span class="nav-badge">💻 Tech & IT</span>
+    <a class="back-btn" href="/">← Home</a>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page">
+
+  <div class="page-eyebrow">💻 Tech & IT</div>
+  <h1 class="page-title">Tech Skill Predictor</h1>
+  <p class="page-sub">Click any field below to browse roles, or type a job title directly and predict your skills.</p>
+
+  <!-- FIELD BUTTONS -->
+  <div class="fields-label">Browse by Field</div>
+  <div class="fields-grid" id="fields-grid">
+
+    <div class="field-wrap">
+      <button class="field-btn" onclick="toggleDrop(this)">
+        <span class="field-ico">🐍</span>
+        <div class="field-info">
+          <div class="field-name">Python & Data</div>
+          <div class="field-hint">Analytics, ML, Science</div>
+        </div>
+        <span class="field-arrow">▼</span>
+      </button>
+      <div class="field-dropdown">
+        <div class="drop-item" onclick="autofill('Data Analyst')">Data Analyst</div>
+        <div class="drop-item" onclick="autofill('Data Scientist')">Data Scientist</div>
+        <div class="drop-item" onclick="autofill('Data Engineer')">Data Engineer</div>
+        <div class="drop-item" onclick="autofill('Python Developer')">Python Developer</div>
+        <div class="drop-item" onclick="autofill('Business Analyst')">Business Analyst</div>
+      </div>
+    </div>
+
+    <div class="field-wrap">
+      <button class="field-btn" onclick="toggleDrop(this)">
+        <span class="field-ico">☁️</span>
+        <div class="field-info">
+          <div class="field-name">Cloud & DevOps</div>
+          <div class="field-hint">AWS, Azure, GCP, Docker</div>
+        </div>
+        <span class="field-arrow">▼</span>
+      </button>
+      <div class="field-dropdown">
+        <div class="drop-item" onclick="autofill('Azure Data Engineer')">Azure Data Engineer</div>
+        <div class="drop-item" onclick="autofill('GCP Data Engineer')">GCP Data Engineer</div>
+        <div class="drop-item" onclick="autofill('Big Data Developer')">Big Data Developer</div>
+        <div class="drop-item" onclick="autofill('Software Engineer')">Software Engineer</div>
+        <div class="drop-item" onclick="autofill('Consultant')">Cloud Consultant</div>
+      </div>
+    </div>
+
+    <div class="field-wrap">
+      <button class="field-btn" onclick="toggleDrop(this)">
+        <span class="field-ico">🤖</span>
+        <div class="field-info">
+          <div class="field-name">AI & Machine Learning</div>
+          <div class="field-hint">NLP, CV, Deep Learning</div>
+        </div>
+        <span class="field-arrow">▼</span>
+      </button>
+      <div class="field-dropdown">
+        <div class="drop-item" onclick="autofill('Machine Learning Engineer')">ML Engineer</div>
+        <div class="drop-item" onclick="autofill('Data Scientist')">Data Scientist</div>
+        <div class="drop-item" onclick="autofill('Python Developer')">AI Developer</div>
+        <div class="drop-item" onclick="autofill('Blockchain Developer')">Blockchain Developer</div>
+        <div class="drop-item" onclick="autofill('Automation Tester')">Automation Engineer</div>
+      </div>
+    </div>
+
+    <div class="field-wrap">
+      <button class="field-btn" onclick="toggleDrop(this)">
+        <span class="field-ico">🌐</span>
+        <div class="field-info">
+          <div class="field-name">Web Development</div>
+          <div class="field-hint">Frontend, Backend, Full Stack</div>
+        </div>
+        <span class="field-arrow">▼</span>
+      </button>
+      <div class="field-dropdown">
+        <div class="drop-item" onclick="autofill('ReactJS Developer')">ReactJS Developer</div>
+        <div class="drop-item" onclick="autofill('JavaScript Developer')">JavaScript Developer</div>
+        <div class="drop-item" onclick="autofill('PHP Developer')">PHP Developer</div>
+        <div class="drop-item" onclick="autofill('WordPress Developer')">WordPress Developer</div>
+        <div class="drop-item" onclick="autofill('Shopify Developer')">Shopify Developer</div>
+        <div class="drop-item" onclick="autofill('Java Software Engineer')">Java Software Engineer</div>
+      </div>
+    </div>
+
+    <div class="field-wrap">
+      <button class="field-btn" onclick="toggleDrop(this)">
+        <span class="field-ico">🔐</span>
+        <div class="field-info">
+          <div class="field-name">QA & Security</div>
+          <div class="field-hint">Testing, Automation, Cyber</div>
+        </div>
+        <span class="field-arrow">▼</span>
+      </button>
+      <div class="field-dropdown">
+        <div class="drop-item" onclick="autofill('Quality Analyst')">Quality Analyst</div>
+        <div class="drop-item" onclick="autofill('Test Automation Engineer')">Test Automation Engineer</div>
+        <div class="drop-item" onclick="autofill('Automation Tester')">Automation Tester</div>
+        <div class="drop-item" onclick="autofill('Python Automated Testing Developer')">Python Automated Tester</div>
+      </div>
+    </div>
+
+    <div class="field-wrap">
+      <button class="field-btn" onclick="toggleDrop(this)">
+        <span class="field-ico">📱</span>
+        <div class="field-info">
+          <div class="field-name">Mobile & Other</div>
+          <div class="field-hint">Android, iOS, Enterprise</div>
+        </div>
+        <span class="field-arrow">▼</span>
+      </button>
+      <div class="field-dropdown">
+        <div class="drop-item" onclick="autofill('Android Developer')">Android Developer</div>
+        <div class="drop-item" onclick="autofill('Golang Developer')">Golang Developer</div>
+        <div class="drop-item" onclick="autofill('Salesforce Developer')">Salesforce Developer</div>
+        <div class="drop-item" onclick="autofill('Java Developer')">Java Developer</div>
+        <div class="drop-item" onclick="autofill('Manager')">Tech Manager</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PREDICTOR BOX -->
+  <div class="pred-box">
+    <label class="inp-label">Enter or Select a Job Role</label>
+    <div class="inp-row">
+      <input type="text" id="job-input" placeholder="e.g. Data Analyst, Python Developer, ML Engineer..."/>
+      <button class="predict-btn" onclick="doPredict()">Predict Skills →</button>
+    </div>
+    <div class="loader-txt" id="loader">⏳ Analysing role...</div>
+    <div class="err-txt" id="err"></div>
+
+    <div class="result-area" id="result">
+      <div class="divider"></div>
+      <div class="res-label">Matched Role</div>
+      <div class="res-role" id="res-role"></div>
+      <div class="res-label">Required Skills</div>
+      <div class="skills-wrap" id="skills-wrap"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // close all dropdowns
+  function closeAll() {
+    document.querySelectorAll('.field-dropdown').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.field-btn').forEach(b => b.classList.remove('open'));
+  }
+
+  // toggle dropdown
+  function toggleDrop(btn) {
+    const wrap = btn.closest('.field-wrap');
+    const drop = wrap.querySelector('.field-dropdown');
+    const isOpen = drop.classList.contains('open');
+    closeAll();
+    if(!isOpen) {
+      drop.classList.add('open');
+      btn.classList.add('open');
+    }
+  }
+
+  // autofill input and close dropdowns
+  function autofill(role) {
+    document.getElementById('job-input').value = role;
+    closeAll();
+    document.getElementById('job-input').focus();
+  }
+
+  // close on outside click
+  document.addEventListener('click', e => {
+    if(!e.target.closest('.field-wrap')) closeAll();
+  });
+
+  // enter key
+  document.getElementById('job-input').addEventListener('keydown', e => {
+    if(e.key === 'Enter') doPredict();
+  });
+
+  async function doPredict() {
+    const val    = document.getElementById('job-input').value.trim();
+    const loader = document.getElementById('loader');
+    const errEl  = document.getElementById('err');
+    const result = document.getElementById('result');
+
+    errEl.textContent  = '';
+    result.style.display = 'none';
+    if(!val) { errEl.textContent = 'Please enter a job role.'; return; }
+
+    loader.style.display = 'block';
+    const fd = new FormData();
+    fd.append('job_role', val);
+
+    try {
+      const r = await fetch('/predict', { method: 'POST', body: fd });
+      const d = await r.json();
+      loader.style.display = 'none';
+      if(d.error) { errEl.textContent = d.error; return; }
+
+      document.getElementById('res-role').textContent = d.job_role;
+      const wrap = document.getElementById('skills-wrap');
+      wrap.innerHTML = '';
+      d.skills.forEach((s, i) => {
+        const p = document.createElement('span');
+        p.className = 'skill-pill';
+        p.textContent = s;
+        p.style.animationDelay = `${i * 55}ms`;
+        wrap.appendChild(p);
+      });
+      result.style.display = 'block';
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch(e) {
+      loader.style.display = 'none';
+      errEl.textContent = 'Something went wrong. Please try again.';
+    }
+  }
+</script>
+</body>
+</html>

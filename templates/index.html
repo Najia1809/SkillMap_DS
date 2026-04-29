@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkillMap – Discover Your Path</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --dark:    #080c14;
+      --card:    #0e1520;
+      --border:  #1a2640;
+      --tech:    #4f8ef7;
+      --nontech: #34d9a5;
+      --text:    #e8edf5;
+      --muted:   #5a6a85;
+      --glass:   rgba(255,255,255,0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* animated grid bg */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(79,142,247,0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,142,247,0.055) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridMove 22s linear infinite;
+      pointer-events: none; z-index: 0;
+    }
+
+    @keyframes gridMove {
+      0%   { background-position: 0 0; }
+      100% { background-position: 60px 60px; }
+    }
+
+    /* ══════════════════════════════════
+       SECTION 1 — HERO
+    ══════════════════════════════════ */
+    #hero {
+      min-height: 100vh;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 40px 24px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* center radial glow */
+    #hero::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(79,142,247,0.11) 0%, transparent 68%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+    }
+
+    /* eyebrow pill */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(79,142,247,0.1);
+      border: 1px solid rgba(79,142,247,0.22);
+      color: var(--tech);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      padding: 6px 18px;
+      border-radius: 100px;
+      margin-bottom: 36px;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--tech);
+      border-radius: 50%;
+      animation: blink 2s ease infinite;
+    }
+
+    @keyframes blink {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:0.2; transform:scale(0.5); }
+    }
+
+    /* welcome line */
+    .welcome-line {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(14px, 2.5vw, 22px);
+      font-weight: 400;
+      color: var(--muted);
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      animation: fadeUp 0.7s 0.08s ease both;
+    }
+
+    /* main title */
+    .big-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(72px, 13vw, 140px);
+      font-weight: 800;
+      line-height: 0.92;
+      letter-spacing: -5px;
+      background: linear-gradient(135deg, var(--tech) 0%, var(--nontech) 55%, #c8d8ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 32px;
+      animation: fadeUp 0.7s 0.12s ease both;
+    }
+
+    .subtitle {
+      font-size: 17px;
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 440px;
+      margin: 0 auto 52px;
+      line-height: 1.8;
+      animation: fadeUp 0.7s 0.18s ease both;
+    }
+
+    /* stat chips */
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 68px;
+      animation: fadeUp 0.7s 0.24s ease both;
+    }
+
+    .stat {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 8px 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stat strong { color: var(--text); font-weight: 600; }
+
+    /* scroll cta */
+    .scroll-cta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.2s;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+
+    .scroll-cta:hover { color: var(--tech); }
+
+    .arrow-ring {
+      width: 40px; height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s;
+      animation: bounce 2.2s ease infinite;
+    }
+
+    .scroll-cta:hover .arrow-ring { border-color: var(--tech); }
+
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(9px); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ══════════════════════════════════
+       SECTION 2 — CHOOSE
+    ══════════════════════════════════ */
+    #choose {
+      min-height: 100vh;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .sec-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .sec-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(32px, 5.5vw, 54px);
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: -1.5px;
+    }
+
+    .sec-sub {
+      color: var(--muted);
+      font-size: 15px;
+      text-align: center;
+      margin-bottom: 56px;
+      max-width: 380px;
+    }
+
+    /* cards */
+    .cards-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    .domain-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 36px 30px;
+      text-decoration: none;
+      display: block;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      text-align: left;
+    }
+
+    .domain-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .domain-card.tech::before    { background: radial-gradient(ellipse at top left, rgba(79,142,247,0.18), transparent 65%); }
+    .domain-card.nontech::before { background: radial-gradient(ellipse at top left, rgba(52,217,165,0.18), transparent 65%); }
+
+    .domain-card:hover { transform: translateY(-8px); box-shadow: 0 28px 64px rgba(0,0,0,0.45); }
+    .domain-card.tech:hover    { border-color: var(--tech); }
+    .domain-card.nontech:hover { border-color: var(--nontech); }
+    .domain-card:hover::before { opacity: 1; }
+
+    .card-bg-ico {
+      position: absolute;
+      top: 14px; right: 18px;
+      font-size: 92px;
+      opacity: 0.065;
+      transform: rotate(12deg);
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .card-ico { font-size: 50px; margin-bottom: 18px; display: block; position: relative; z-index: 1; }
+
+    .card-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      position: relative; z-index: 1;
+    }
+
+    .domain-card.tech    .card-name { color: var(--tech); }
+    .domain-card.nontech .card-name { color: var(--nontech); }
+
+    .card-desc {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+      margin-bottom: 22px;
+      position: relative; z-index: 1;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 26px;
+      position: relative; z-index: 1;
+    }
+
+    .ctag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 100px;
+      border: 1px solid;
+    }
+
+    .domain-card.tech    .ctag { color: var(--tech);    border-color: rgba(79,142,247,0.3);  background: rgba(79,142,247,0.08); }
+    .domain-card.nontech .ctag { color: var(--nontech); border-color: rgba(52,217,165,0.3);  background: rgba(52,217,165,0.08); }
+
+    .card-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: filter 0.2s, transform 0.2s;
+      position: relative; z-index: 1;
+    }
+
+    .domain-card.tech    .card-btn { background: var(--tech);    color: #fff; }
+    .domain-card.nontech .card-btn { background: var(--nontech); color: #080c14; }
+    .card-btn:hover { filter: brightness(1.12); transform: scale(1.04); }
+
+    @media(max-width: 580px) {
+      .cards-row { grid-template-columns: 1fr; }
+      .big-title { letter-spacing: -3px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════ SECTION 1 — HERO ═══════════ -->
+<section id="hero">
+  <div class="hero-inner">
+
+    <div class="eyebrow">AI-Powered Skill Discovery</div>
+
+    <div class="welcome-line">Welcome to</div>
+    <div class="big-title">SkillMap</div>
+
+    <p class="subtitle">
+      Enter any job role and instantly discover the skills you need — whether you're in tech or beyond.
+    </p>
+
+    <div class="stats">
+      <div class="stat"><strong>57+</strong> Non-Tech Roles</div>
+      <div class="stat"><strong>37+</strong> Tech Roles</div>
+      <div class="stat"><strong>AI</strong> Powered</div>
+      <div class="stat"><strong>2</strong> Domains</div>
+    </div>
+
+    <div class="scroll-cta" onclick="document.getElementById('choose').scrollIntoView({behavior:'smooth'})">
+      <span>Scroll to Explore</span>
+      <div class="arrow-ring">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M7 2v10M2 7l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════ SECTION 2 — CHOOSE ═══════════ -->
+<section id="choose">
+
+  <div class="sec-label">Pick Your Path</div>
+  <h2 class="sec-title">What's Your Field?</h2>
+  <p class="sec-sub">Choose a category to get started with your skill prediction</p>
+
+  <div class="cards-row">
+
+    <a class="domain-card tech" href="/tech">
+      <div class="card-bg-ico">💻</div>
+      <span class="card-ico">💻</span>
+      <div class="card-name">Tech & IT</div>
+      <p class="card-desc">Software, data, cloud, AI/ML, cybersecurity, web development and more.</p>
+      <div class="card-tags">
+        <span class="ctag">Software Dev</span>
+        <span class="ctag">Data Science</span>
+        <span class="ctag">AI / ML</span>
+        <span class="ctag">Cloud</span>
+        <span class="ctag">DevOps</span>
+      </div>
+      <button class="card-btn">Explore Tech Skills →</button>
+    </a>
+
+    <a class="domain-card nontech" href="/nontech">
+      <div class="card-bg-ico">🧬</div>
+      <span class="card-ico">🧬</span>
+      <div class="card-name">Non-Tech</div>
+      <p class="card-desc">Healthcare, finance, law, education, engineering, fashion and many more fields.</p>
+      <div class="card-tags">
+        <span class="ctag">Healthcare</span>
+        <span class="ctag">Finance</span>
+        <span class="ctag">Law</span>
+        <span class="ctag">Education</span>
+        <span class="ctag">Engineering</span>
+      </div>
+      <button class="card-btn">Explore Non-Tech Skills →</button>
+    </a>
+
+  </div>
+
+</section>
+
+</body>
+</html>
